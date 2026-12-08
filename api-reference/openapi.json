@@ -1597,7 +1597,7 @@
             "maxLength": 100,
             "type": "string"
           },
-          "card_card_last_four_digit": {
+          "card_last_four_digits": {
             "description": " The last four digit of the card number",
             "type": "string"
           },
