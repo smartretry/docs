@@ -29,6 +29,14 @@ You receive one credential, your **API Secret**. It starts with `srk_live_` for 
 - **Keep it out of logs.** Log request IDs and transaction IDs, never the secret or signing inputs that contain card data.
 - **Rotate if compromised.** [Contact SmartRetry](https://www.smartretry.com/contact) immediately to revoke the secret and issue a new one. To rotate on a schedule, ask for a new secret, deploy it, then have the old one revoked.
 
+## Register your server IPs
+
+SmartRetry only accepts requests from the server IP addresses you have registered. Requests from any other address are refused at the edge with a `401` and the reason code `IP_NOT_ALLOWED`, before the signature is checked. See [Error responses](#error-responses).
+
+- **Send us the public IP of every server that calls the API.**
+- **Single addresses only.** Each entry is one IPv4 or IPv6 address, for example `203.0.113.50` or `2001:db8::1`. Ranges such as `203.0.113.0/24` are not accepted.
+- **SmartRetry registers them for you.** You can't change the list yourself. To add, replace or remove an address, [contact SmartRetry](https://www.smartretry.com/contact). Send the change before you move traffic to a new server.
+
 ## Sign a request
 
 Send these headers on every request:
@@ -227,8 +235,21 @@ Check the `reason_code` field to diagnose the issue:
 
 | `reason_code` | Cause and fix |
 | --- | --- |
+| `IP_NOT_ALLOWED` | The request came from an IP address that isn't registered for your account. See [Register your server IPs](#register-your-server-ips). This check runs before the signature check. |
 | `MISSING_TIMESTAMP` | `x-timestamp` is missing. Send it on every request. |
 | `MISSING_SIGNATURE` | `x-signature` is missing. Send it on every request. |
 | `INVALID_API_KEY` | No active API Secret for the terminal in the path, for example because it was revoked. Check the terminal ID and environment, or contact SmartRetry. |
 | `TIMESTAMP_EXPIRED` | `x-timestamp` is more than 5 minutes from server time. Sync your clock with NTP and use a fresh timestamp for every request. |
 | `INVALID_SIGNATURE` | The signature doesn't match. Check the string to sign, the secret, the exact body bytes, and compare with the test vector in [Try it](#try-it). |
+
+An unregistered IP address returns this response instead. It has no `instance` field:
+
+```json 401 response
+{
+  "detail": "The request did not come from an allowed IP address.",
+  "reason_code": "IP_NOT_ALLOWED",
+  "status": 401,
+  "title": "IP Not Allowed",
+  "type": "https://terminal.smartretry.com/errors/IP_NOT_ALLOWED"
+}
+```

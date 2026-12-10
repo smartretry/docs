@@ -45,7 +45,7 @@ All error responses share this shape:
 |--------|------|----------------|
 | `200` | OK | The operation completed successfully or a submission was accepted for processing. Retrieve Transaction status for the current payment outcome. |
 | `400` | Bad Request | The request body or parameters failed validation. A required field is missing, a value is the wrong type, or a parameter is out of range. |
-| `401` | Unauthorized | The request signature is missing, invalid, or expired, or the API Secret is not active. See [Authentication](/authentication#error-responses). |
+| `401` | Unauthorized | The request signature is missing, invalid, or expired, the API Secret is not active, or the request came from an IP address that isn't registered for your account. See [Authentication](/authentication#error-responses). |
 | `403` | Forbidden | The API Secret is valid but does not have access to the requested terminal. |
 | `404` | Not Found | The transaction, recurring plan, or terminal ID does not exist. |
 | `409` | Conflict | The request conflicts with existing state. This happens when the same `Idempotency-Key` is reused with a different request body (`ROUTING/IDEMPOTENCY_CONFLICT`), or when another operation holds the lock on the same order or recurring series (`ROUTING/RESOURCE_LOCKED`). |
@@ -83,6 +83,7 @@ an operation.
 
 | Reason code | Status | Description |
 |-------------|--------|-------------|
+| `IP_NOT_ALLOWED` | 401 | The request came from an IP address that isn't registered for your account. See [Register your server IPs](/authentication#register-your-server-ips). |
 | `MISSING_TIMESTAMP` | 401 | The `x-timestamp` header is missing. |
 | `MISSING_SIGNATURE` | 401 | The `x-signature` header is missing. |
 | `INVALID_API_KEY` | 401 | No active API Secret exists for the terminal in the path, for example because it was revoked. |
