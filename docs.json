@@ -157,5 +157,10 @@
         ]
       }
     ]
-  }
+  },
+  "redirects": [
+    { "source": "/api-reference/payments/capture-retry", "destination": "/api-reference/payments/capture" },
+    { "source": "/api-reference/payments/preauth-retry", "destination": "/api-reference/payments/preauth" },
+    { "source": "/api-reference/health", "destination": "/api-reference/overview" }
+  ]
 }
