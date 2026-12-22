@@ -21,12 +21,21 @@ The SmartRetry API uses date-based versioning. The current version is **2026-04-
 
 ## 2026
 
+### December 2026
+
+**2026-12-22**
+
+- **Breaking change:** Removed the Complete payer actions endpoint. The payer now completes every action on the SmartRetry page. See [When the payer must act](/api-reference/payments/status#when-the-payer-must-act).
+- **Breaking change:** Sale, pre-authorization and transaction status return `next_action` instead of `hosted_page_url` and `payer_action_url`.
+- **Breaking change:** Transaction status returns `recovery` instead of `retry` and `pending_payer_actions`. `recovery.payer_actions` lists only the type of each action.
+- Renamed `payment_instrument.provider_shopper_reference` to `provider_payer_reference`.
+
 ### October 2026
 
 **2026-10-21**
 
 - **Breaking path change:** [Transaction status](/api-reference/payments/status) is now `GET /v1/payments/status/{terminal_friendly_id}/{order_id}/{transaction_id}`. The `order_id` is returned by sale and pre-authorization.
-- New [Complete payer actions](/api-reference/payments/payer-action-complete) endpoint to submit the payer's responses to pending actions.
+- New Complete payer actions endpoint to submit the payer's responses to pending actions.
 - Transaction status now returns `payer_action_url` and `hosted_page_url`. Sale and pre-authorization return `hosted_page_url` for `payment_collection: hosted_page`.
 - Renamed the request field `submission_session` to `transaction_session`.
 - Risk blocks now use the single status reason `RISK/BLOCKED`. See `risk_decision` for the blocking policies.
