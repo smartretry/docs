@@ -131,8 +131,7 @@
               "api-reference/payments/capture",
               "api-reference/payments/refund",
               "api-reference/payments/void",
-              "api-reference/payments/status",
-              "api-reference/payments/payer-action-complete"
+              "api-reference/payments/status"
             ]
           },
           {
@@ -159,6 +158,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/api-reference/payments/payer-action-complete",
+      "destination": "/api-reference/payments/status"
+    },
     { "source": "/api-reference/payments/capture-retry", "destination": "/api-reference/payments/capture" },
     { "source": "/api-reference/payments/preauth-retry", "destination": "/api-reference/payments/preauth" },
     { "source": "/api-reference/health", "destination": "/api-reference/overview" }

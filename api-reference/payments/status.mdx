@@ -16,19 +16,41 @@ values, the status object shape, and how to interpret `reasonCode` and `domain`.
 
 Beyond `status`, the response can include:
 
-- `retry` — present while a failed transaction has an automatic retry scheduled. Its `plan_id` is
-  the identifier you pass to [Complete payer actions](/api-reference/payments/payer-action-complete).
-- `pending_payer_actions` — present when the payer must take an action (such as entering a security
-  code or confirming a currency change) before the transaction can proceed. It is always present
-  together with `retry`.
-- `payer_action_url` — present whenever `pending_payer_actions` is present. It opens the hosted page
-  where the payer completes the pending actions. See
-  [Complete payer actions](/api-reference/payments/payer-action-complete) for which actions you can
-  complete yourself.
-- `hosted_page_url` — present only while a `payment_collection: hosted_page` transaction is still
-  waiting for the payer to supply a credential. Redirect the payer to this URL instead of building
-  it yourself.
+- `next_action` — present when you must do something for the payer now. For `hosted_page`, send the
+  payer to `next_action.url`. For `hosted_fields`, mount the fields from `next_action.urls`.
+- `recovery` — present when the transaction belongs to a recovery. It shows the state of the recovery
+  and its latest attempt.
 - `risk_decision` — present when a risk policy evaluated this transaction. `allowed` says whether it
   passed, and `blockedBy` lists each blocking policy with its `type` (`blocklist`, `velocity`, or
   `risk_rules`), `policyId`, `policyName`, and `details`. A blocked transaction carries the status
   reason `RISK/BLOCKED`.
+
+## When the payer must act
+
+A recovery with the status `awaiting_payer` needs the payer. The payer completes the action on the
+SmartRetry page, so you don't build a form or submit the answer yourself:
+
+1. Read `recovery.payer_actions` if you want to tell the payer what to expect. It lists only the type
+   of each action, such as `ENTER_SECURITY_CODE`.
+2. Send the payer to `next_action.url`.
+3. Read the status again to get the outcome.
+
+```json
+{
+  "recovery": {
+    "id": "TX8A3F2C",
+    "status": "awaiting_payer",
+    "expires_at": "2026-12-24T10:00:00.000Z",
+    "latest_transaction": { "transaction_id": "TX9B4G3D", "order_id": "OR9B4G3D" },
+    "payer_actions": [{ "action": "ENTER_SECURITY_CODE" }]
+  },
+  "next_action": {
+    "type": "hosted_page",
+    "reason": "recover_payment",
+    "url": "https://payments.smartretry.com/checkout/ABC123/ORD8A3F2/TX8A3F2C"
+  }
+}
+```
+
+A 3D Secure challenge works the same way, with the reason `authenticate`. Send the payer at once,
+because the challenge expires within minutes.
