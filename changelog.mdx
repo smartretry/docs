@@ -23,6 +23,11 @@ The SmartRetry API uses date-based versioning. The current version is **2026-04-
 
 ### December 2026
 
+**2026-12-23**
+
+- Corrected the [webhooks documentation](/integration/webhooks) to match what SmartRetry sends: the event, payload, signature headers and retry schedule. The webhooks themselves did not change.
+- Documented how to get the payer's link for a [3D Secure challenge](/api-reference/payments/status#3d-secure-challenge) when you send card details in the API request.
+
 **2026-12-22**
 
 - **Breaking change:** Removed the Complete payer actions endpoint. The payer now completes every action on the SmartRetry page. See [When the payer must act](/api-reference/payments/status#when-the-payer-must-act).

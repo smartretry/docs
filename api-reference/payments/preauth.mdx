@@ -26,6 +26,12 @@ pre-computed identifier from an earlier transaction for the same payer.
   yourself.
 </Note>
 
+<Warning>
+  When you send card details in the request, the payer's bank may ask for a 3D Secure challenge. The
+  link for the payer isn't in this response. Read the
+  [transaction status](/api-reference/payments/status#3d-secure-challenge) to get it.
+</Warning>
+
 ## Retry a previous pre-authorization
 
 Use this same endpoint to create a new retry attempt. In the request body, provide

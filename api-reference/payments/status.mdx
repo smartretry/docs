@@ -52,5 +52,29 @@ SmartRetry page, so you don't build a form or submit the answer yourself:
 }
 ```
 
-A 3D Secure challenge works the same way, with the reason `authenticate`. Send the payer at once,
-because the challenge expires within minutes.
+## 3D Secure challenge
+
+When you send card details in the API request, the payer's bank may ask for a 3D Secure challenge.
+The sale or pre-authorization response doesn't include the link, and no
+[webhook](/integration/webhooks) is sent for it, so read the status to get it:
+
+1. Create the sale or pre-authorization.
+2. Read the status every few seconds while it is `PROCESSING`.
+3. When `next_action` appears with the reason `authenticate`, send the payer to `next_action.url` at
+   once. The challenge expires within minutes.
+4. Keep reading the status, or wait for the `transaction.completed` webhook, to get the outcome.
+
+```json
+{
+  "status": { "status": "PROCESSING", "reasonCode": "SYSTEM.PROCESSING" },
+  "next_action": {
+    "type": "hosted_page",
+    "reason": "authenticate",
+    "url": "https://payments.smartretry.com/checkout/ABC123/ORD8A3F2/TX8A3F2C"
+  }
+}
+```
+
+`next_action` is removed once the payer completes the challenge. Many payments don't need a challenge
+and reach a final status without it. On the hosted payment page and in Hosted Fields, SmartRetry shows
+the challenge for you.

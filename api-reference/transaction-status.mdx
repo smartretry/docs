@@ -23,8 +23,10 @@ are all final — none of them transition to another status on their own.
     [void](/api-reference/payments/void) to release the hold.
   </Accordion>
   <Accordion title="PROCESSING">
-    The transaction is still in flight. Poll [transaction status](/api-reference/payments/status) or
-    wait for a webhook event rather than resubmitting the request.
+    The transaction is still in flight. Don't resubmit the request. Read the
+    [transaction status](/api-reference/payments/status) until it is final. If `next_action` appears,
+    the payer must act before the transaction can continue. A [webhook](/integration/webhooks) is sent
+    only for the final status.
   </Accordion>
   <Accordion title="DECLINED">
     The issuer, processor, or a SmartRetry risk/validation rule refused the transaction. Read
